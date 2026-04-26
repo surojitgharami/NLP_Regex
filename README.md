@@ -136,3 +136,142 @@ Extracts and validates emails, phone numbers, and URLs from the provided text.
   - Parsed with the native `URL` constructor
   - `localhost`, loopback IPs, and raw IP addresses are flagged as suspicious
 
+---
+
+Here's the full process — pushing to GitHub and deploying both projects:
+
+---
+
+## Step 1 — Create the GitHub repository
+
+Go to [github.com/new](https://github.com/new) and create a **single repo** called `structured-data-extractor`. Keep it public, don't add a README (you already have one).
+
+---
+
+## Step 2 — Set up your local project
+
+Open your terminal inside the root folder and run:
+
+```bash
+# Make sure your folder looks like this first:
+# structured-data-extractor/
+# ├── backend/
+# └── frontend/
+
+git init
+git add .
+git commit -m "initial commit: backend and frontend"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/structured-data-extractor.git
+git push -u origin main
+```
+
+Replace `YOUR_USERNAME` with your actual GitHub username.
+
+---
+
+## Step 3 — Add a root `.gitignore`
+
+Before committing, create a `.gitignore` at the root level so you don't push `node_modules`:
+
+```
+node_modules/
+.env
+.next/
+dist/
+```
+
+---
+
+## Step 4 — Deploy the Backend (Render — free)
+
+1. Go to [render.com](https://render.com) and sign in with GitHub
+2. Click **New → Web Service**
+3. Connect your `structured-data-extractor` repo
+4. Fill in the settings:
+
+| Field | Value |
+|---|---|
+| Root Directory | `backend` |
+| Runtime | `Node` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm start` |
+
+5. Click **Deploy**. Render gives you a live URL like `https://your-app.onrender.com`
+
+---
+
+## Step 5 — Deploy the Frontend (Vercel — free)
+
+1. Go to [vercel.com](https://vercel.com) and sign in with GitHub
+2. Click **Add New → Project**
+3. Import your `structured-data-extractor` repo
+4. Fill in the settings:
+
+| Field | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Framework Preset | `Next.js` (auto-detected) |
+| Build Command | `npm run build` |
+
+5. Add an **Environment Variable** so the frontend knows where the backend is:
+   - Key: `NEXT_PUBLIC_API_URL`
+   - Value: `https://your-app.onrender.com` (your Render URL from Step 4)
+
+6. Click **Deploy**. Vercel gives you a live URL like `https://your-app.vercel.app`
+
+---
+
+## Step 6 — Update the frontend to use the env variable
+
+In `src/lib/api.ts`, change the hardcoded localhost URL to use the environment variable:
+
+```ts
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+export async function extractData(text: string): Promise<ExtractionResult> {
+  const res = await fetch(`${BASE_URL}/api/extract`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  ...
+}
+```
+
+Commit and push this change — Vercel will auto-redeploy.
+
+```bash
+git add .
+git commit -m "fix: use env variable for API URL"
+git push
+```
+
+---
+
+## Step 7 — Fix CORS on the backend
+
+On Render your backend runs on a different domain than your Vercel frontend, so you need to allow it. In `backend/src/index.ts`, update the CORS config:
+
+```ts
+app.use(cors({
+  origin: [
+    "http://localhost:3000",
+    "https://your-app.vercel.app"   // ← your actual Vercel URL
+  ]
+}));
+```
+
+Commit and push — Render will auto-redeploy.
+
+---
+
+## Final result
+
+| Part | Platform | URL |
+|---|---|---|
+| Frontend | Vercel | `https://your-app.vercel.app` |
+| Backend | Render | `https://your-app.onrender.com` |
+| Code | GitHub | `github.com/YOU/structured-data-extractor` |
+
+Both platforms watch your `main` branch — every `git push` triggers an automatic redeployment. That's a solid deployment story for your college submission too.
