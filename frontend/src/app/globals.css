@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-syne: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: #07090D;
+  color: #E2E8F0;
+  font-family: var(--font-mono);
+  overflow-x: hidden;
+}
+
+/* ── Noise texture overlay ────────────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ── Grid background ─────────────────────────────────────────────────────── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(240,165,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,165,0,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0D1117; }
+::-webkit-scrollbar-thumb { background: #1C2333; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #F0A500; }
+
+/* ── Staggered fade-up for result cards ──────────────────────────────────── */
+.result-card { opacity: 0; animation: fadeUp 0.5s ease forwards; }
+.result-card:nth-child(1) { animation-delay: 0.05s; }
+.result-card:nth-child(2) { animation-delay: 0.15s; }
+.result-card:nth-child(3) { animation-delay: 0.25s; }
+.result-card:nth-child(4) { animation-delay: 0.35s; }
+.result-card:nth-child(5) { animation-delay: 0.45s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Scanning line ────────────────────────────────────────────────────────── */
+.scan-container { position: relative; overflow: hidden; }
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #F0A500, transparent);
+  animation: scan 1.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes scan {
+  0%   { top: -2px; }
+  100% { top: 100%; }
+}
+
+/* ── Shimmer button ──────────────────────────────────────────────────────── */
+.btn-shimmer {
+  background: linear-gradient(
+    110deg,
+    #F0A500 0%,
+    #FFD166 40%,
+    #F0A500 60%,
+    #C47E00 100%
+  );
+  background-size: 200% auto;
+  animation: shimmer 2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* ── Glow border on focus ────────────────────────────────────────────────── */
+.textarea-glow:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(240,165,0,0.5),
+    0 0 20px rgba(240,165,0,0.15),
+    inset 0 0 20px rgba(240,165,0,0.03);
+}
+
+/* ── Status badge pulse ──────────────────────────────────────────────────── */
+.badge-valid     { color: #00DDB3; border-color: rgba(0,221,179,0.3); background: rgba(0,221,179,0.08); }
+.badge-suspicious{ color: #F0A500; border-color: rgba(240,165,0,0.3); background: rgba(240,165,0,0.08); }
+.badge-invalid   { color: #F56565; border-color: rgba(245,101,101,0.3); background: rgba(245,101,101,0.08); }
+
+.dot-valid     { background: #00DDB3; box-shadow: 0 0 6px #00DDB3; }
+.dot-suspicious{ background: #F0A500; box-shadow: 0 0 6px #F0A500; animation: pulseDot 1.5s ease-in-out infinite; }
+.dot-invalid   { background: #F56565; box-shadow: 0 0 6px #F56565; }
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── Category header underline ───────────────────────────────────────────── */
+.category-line {
+  height: 1px;
+  background: linear-gradient(90deg, #F0A500, rgba(240,165,0,0));
+}
+
+/* ── Floating orbs ───────────────────────────────────────────────────────── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
